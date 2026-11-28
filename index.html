@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Attack Era｜個人化數碼防禦行動指南（香港混合生態版）</title>
+  <style>
+    :root {
+      --bg-base: #060a13;
+      --bg-surface: #0d1424;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-card-hover: rgba(23, 35, 62, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-cyan: rgba(0, 240, 255, 0.35);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.12);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --crimson: #ef4444;
+      --crimson-dim: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --purple-dim: rgba(168, 85, 247, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius: 14px;
+      --shadow-glow: 0 0 28px rgba(0, 240, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.06), transparent 35%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Top Sticky Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 10, 19, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 1rem;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.2); }
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+      background: var(--cyan-dim);
+    }
+
+    /* Mode Switcher */
+    .mode-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      padding: 0.25rem;
+      border-radius: 999px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: inherit;
+    }
+    .mode-btn.active[data-mode="core"] {
+      background: var(--cyan);
+      color: #041019;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+    }
+    .mode-btn.active[data-mode="pro"] {
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #fff;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+    }
+
+    /* Hero HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-glow);
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .card:hover { border-color: rgba(148, 163, 184, 0.3); }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-cyan);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(90deg, #ffffff, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.1rem;
+    }
+    .profile-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+    .pill {
+      font-size: 0.76rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .pill-warn {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .pill-pro {
+      background: var(--purple-dim);
+      border-color: rgba(168, 85, 247, 0.4);
+      color: #d8b4fe;
+    }
+    .pill-core {
+      background: var(--cyan-dim);
+      border-color: var(--border-cyan);
+      color: var(--cyan);
+    }
+    .pill-hk {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    /* Readiness Gauge */
+    .gauge-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+    .gauge-wrap {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      margin: 0.25rem 0 0.75rem;
+    }
+    .gauge-svg { transform: rotate(-90deg); width: 158px; height: 158px; }
+    .gauge-bg { fill: none; stroke: #1e293b; stroke-width: 11; }
+    .gauge-fill {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 427;
+      stroke-dashoffset: 427;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s;
+      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.45));
+    }
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .gauge-pct {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .gauge-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .tier-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    .hud-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #1e293b;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn:hover { background: #334155; border-color: rgba(148, 163, 184, 0.4); }
+    .btn-cyan {
+      background: var(--cyan-dim);
+      border-color: var(--border-cyan);
+      color: var(--cyan);
+    }
+    .btn-cyan:hover { background: rgba(0, 240, 255, 0.22); }
+    .btn-emerald {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.24); }
+    .btn-danger {
+      background: var(--crimson-dim);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* Section Headings */
+    .section { margin-bottom: 2.75rem; scroll-margin-top: 76px; }
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .section-title .num {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid var(--border-cyan);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+    .section-desc { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Paradigm Shift Strip */
+    .shift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .shift-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .shift-card.danger { border-left-color: var(--crimson); }
+    .shift-card.emerald { border-left-color: var(--emerald); }
+    .shift-card.amber { border-left-color: var(--amber); }
+    .shift-card h3 { font-size: 0.98rem; margin-bottom: 0.35rem; }
+    .shift-card p { font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Interactive Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: #0f172a;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text-main); border-color: rgba(148, 163, 184, 0.35); }
+    .tab-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: var(--border-cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.14);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.28s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive Diagram: Identity Routing */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.25rem;
+    }
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .flow-node {
+      background: #0b1220;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .flow-node:hover, .flow-node.active {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.06);
+      transform: translateX(4px);
+    }
+    .flow-node-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.25rem;
+    }
+    .flow-node-sub { font-size: 0.82rem; color: var(--text-muted); }
+    .flow-arrow {
+      text-align: center;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    .tier-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+    .detail-box {
+      background: #090f1d;
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .detail-box h4 { color: var(--cyan); margin-bottom: 0.5rem; font-size: 1.02rem; }
+    .detail-list { padding-left: 1.15rem; font-size: 0.87rem; color: #cbd5e1; }
+    .detail-list li { margin-bottom: 0.4rem; }
+
+    /* Root Username & Passphrase Widget */
+    .tool-box {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+    .mini-panel {
+      background: #080e1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .mini-panel h4 { font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-main); }
+    .input-row { display: flex; gap: 0.5rem; margin: 0.6rem 0; }
+    .cyber-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .cyber-input:focus { border-color: var(--cyan); }
+    .feedback-box {
+      font-size: 0.82rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      margin-top: 0.5rem;
+    }
+    .passphrase-display {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--emerald);
+      background: #040914;
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      word-break: break-all;
+      margin: 0.6rem 0;
+    }
+
+    /* Stepper & DNS Table */
+    .stepper { display: flex; flex-direction: column; gap: 0.65rem; }
+    .step-item {
+      background: #0b1220;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .step-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .step-head:hover { background: rgba(255, 255, 255, 0.03); }
+    .step-num {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      margin-right: 0.6rem;
+      font-size: 0.82rem;
+    }
+    .step-body {
+      display: none;
+      padding: 0 1rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .step-item.open .step-body { display: block; padding-top: 0.75rem; }
+
+    .dns-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 0.75rem;
+    }
+    .dns-table th, .dns-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+    }
+    .dns-table th { background: #111c33; color: var(--cyan); font-family: var(--font-mono); }
+    .dns-table code {
+      font-family: var(--font-mono);
+      background: rgba(0, 240, 255, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #7dd3fc;
+    }
+
+    /* Network & Browser Topology */
+    .topo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+    .net-zone {
+      border-radius: 12px;
+      padding: 1rem;
+      border: 1px solid var(--border-subtle);
+      background: #0a1120;
+    }
+    .net-zone.main { border-color: rgba(0, 240, 255, 0.35); }
+    .net-zone.guest { border-color: rgba(245, 158, 11, 0.4); }
+    .device-box {
+      background: #111a2e;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.6rem;
+      font-size: 0.84rem;
+    }
+
+    /* Auth Spectrum */
+    .spectrum-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .spec-node {
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #0b1220;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .spec-node:hover, .spec-node.active {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .spec-score {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
+      display: inline-block;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    /* Backup Center */
+    .backup-tracker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(0, 240, 255, 0.06));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.15rem;
+    }
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    /* Checklist Section */
+    .phase-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .checklist-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .task-card {
+      background: #0b1220;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+      transition: all 0.2s;
+    }
+    .task-card.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .task-card.hidden-pro { display: none; }
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+    .task-check {
+      appearance: none;
+      width: 21px;
+      height: 21px;
+      min-width: 21px;
+      border-radius: 6px;
+      border: 2px solid #475569;
+      background: #060a13;
+      cursor: pointer;
+      margin-top: 2px;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .task-check:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+    }
+    .task-check:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #03150e;
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+    .task-main { flex: 1; }
+    .task-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 0.3rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .task-card.done .task-title-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .task-summary { font-size: 0.85rem; color: var(--text-muted); }
+    .task-expand-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--cyan);
+      font-size: 0.76rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .task-expand-btn:hover { background: var(--cyan-dim); }
+    .task-guide {
+      display: none;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      padding-left: 2.15rem;
+    }
+    .task-card.expanded .task-guide { display: block; }
+
+    /* Playbook & Glossary */
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+    .incident-card {
+      background: #0b1220;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .incident-card h3 {
+      font-size: 0.96rem;
+      color: #fca5a5;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .incident-steps {
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+    .incident-steps li { margin-bottom: 0.35rem; }
+
+    .glossary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .term-chip {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .term-chip:hover, .term-chip.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .pro-only-banner {
+      display: none;
+      font-size: 0.8rem;
+      color: #d8b4fe;
+      background: var(--purple-dim);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+    }
+    body.pro-mode .pro-only-banner { display: block; }
+
+    .callout {
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-top: 0.7rem;
+    }
+    .callout-warn {
+      background: var(--amber-dim);
+      border-left: 3px solid var(--amber);
+      color: #fde68a;
+    }
+    .callout-info {
+      background: var(--cyan-dim);
+      border-left: 3px solid var(--cyan);
+      color: #bae6fd;
+    }
+    .callout-danger {
+      background: var(--crimson-dim);
+      border-left: 3px solid var(--crimson);
+      color: #fecaca;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      padding: 2rem 1rem 1rem;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .hud-grid, .split-2, .tool-box, .topo-grid, .backup-grid {
+        grid-template-columns: 1fr;
+      }
+      .tier-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CYBER DEFENSE // HK PERSONAL OSINT &amp; OPSEC</span>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#mindset">防禦思維</a>
+        <a href="#architecture">互動架構與工具</a>
+        <a href="#checklist">3個月行動清單</a>
+        <a href="#playbook">應急手冊</a>
+        <a href="#glossary">詞典</a>
+      </nav>
+
+      <div class="mode-switch-wrap" title="切換顯示核心必做或專家進階防線">
+        <button class="mode-btn active" data-mode="core" onclick="setMode('core')">核心必做 Core</button>
+        <button class="mode-btn" data-mode="pro" onclick="setMode('pro')">資安專家進階 Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Section 0: Hero HUD -->
+    <section class="hud-grid">
+      <div class="card">
+        <div class="hero-badge">AGENTIC ATTACK ERA // PERSONALIZED BLUEPRINT v1.2</div>
+        <h1>AI 時代個人數碼防禦行動指南</h1>
+        <p class="hero-sub">
+          針對您在<strong>香港</strong>的<strong>混合數碼生態</strong>與<strong>券商銀行核心資產</strong>度身編製。
+          在自動化攻擊成本趨零的時代，目標是將自己從「容易下手的獵物 (Accessible Prey)」升級為「難以啃食的硬骨頭 (Hardened Target)」。
+        </p>
+
+        <div class="profile-pills">
+          <span class="pill pill-core">📱 iPhone + 💻 Windows + 🤖 Android</span>
+          <span class="pill pill-hk">🇭🇰 香港：券商／銀行／環聯 TU</span>
+          <span class="pill">🏠 自管 Router + 智能家電 IoT</span>
+          <span class="pill pill-warn">⚠️ 遷移目標：脫離 Gmail + Google 密碼單點依賴</span>
+        </div>
+
+        <div class="callout callout-info">
+          <strong>核心原則（Zero Trust &amp; Assume Breach）：</strong>
+          假設姓名、電話、地址、過往常用信箱早因第三方外洩而在網上流傳。真正的防線不在「祈禱網站不被駭」，而在於<strong>阻斷攻擊切入點（Entry Point）</strong>、<strong>隔離爆炸半徑（Blast Radius）</strong>及<strong>確保金庫與鑰匙分離（Separation of Duties）</strong>。
+        </div>
+      </div>
+
+      <div class="card gauge-card">
+        <div style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">個人防禦戰備指數 (Readiness Score)</div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 158 158">
+            <circle class="gauge-bg" cx="79" cy="79" r="68"></circle>
+            <circle class="gauge-fill" id="gaugeCircle" cx="79" cy="79" r="68"></circle>
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-pct" id="gaugePct">0%</div>
+            <div class="gauge-label" id="gaugeCount">0 / 0 已完成</div>
+          </div>
+        </div>
+        <div class="tier-badge" id="tierBadge">LEVEL 1: ACCESSIBLE PREY</div>
+        <div class="hud-actions">
+          <button class="btn btn-cyan" onclick="exportProgress()">匯出進度 JSON</button>
+          <button class="btn" onclick="triggerImport()">匯入進度</button>
+          <button class="btn btn-danger" onclick="resetProgress()">重設</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Mindset & Economics -->
+    <section id="mindset" class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="num">01</span> 為什麼現在必須重新設定？（AI 時代的風險轉移）</h2>
+          <p class="section-desc">從「零風險的便利」轉向「毀滅性損害的防範」：看清代理攻擊時代的四大現實。</p>
+        </div>
+      </div>
+      <div class="shift-grid">
+        <div class="shift-card danger">
+          <h3>成本與效益逆轉 (Cost &amp; Benefit)</h3>
+          <p>過去在網購或偶爾使用的網站儲存信用卡及同一 Email，換來便利且看似「0 風險」。如今 AI 發動 <strong>Second Wave Hack</strong>（將外洩資料武器化），一點微小便利足以換來券商帳戶被高槓桿惡意交易或傾家蕩產的 <strong>Drastic Damage</strong>。</p>
+        </div>
+        <div class="shift-card amber">
+          <h3>智力商品化與假訊息難辨</h3>
+          <p><strong>Intelligence becomes a commodity</strong>：AI 撰寫的香港銀行或券商釣魚 SMS、偽造語音與假網站比真人更逼真。靠肉眼檢查錯別字已經失效，必須依賴 <strong>Passkey 密碼學綁定</strong> 與硬體隔離。</p>
+        </div>
+        <div class="shift-card">
+          <h3>Google 單一生態與 Windows 高危風險</h3>
+          <p>全用 Gmail + Google 密碼工具等於將所有雞蛋放在同一個籃子。加上 Windows 電腦容易遭 <strong>Infostealer</strong> 竊取瀏覽器 Session Cookies，黑客可完全 <strong>Bypass（繞過）</strong> 密碼與 2FA 直接接管帳戶。</p>
+        </div>
+        <div class="shift-card emerald">
+          <h3>Security Is a Process, Not a Product</h3>
+          <p>防禦不是買一個軟件就一勞永逸，而是每天的習慣（如 <strong>Explicit Logout</strong>）、架構設計（<strong>Compartmentalization</strong>）及定期備份演練。只要將攻擊成本拉高，黑客便會放棄轉向其他未設防的目標。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Architecture & Tools -->
+    <section id="architecture" class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="num">02</span> 互動防禦架構圖解與專屬實戰工具</h2>
+          <p class="section-desc">點擊切換五大核心模組：身分隔離與 Root 命名器、Custom Domain 託管教學、家居網絡隔離、驗證光譜、Passkey &amp; 2FAS 定期備份中心。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs-bar">
+          <button class="tab-btn active" onclick="switchArchTab('tab-identity', this)">🛡️ 三層身分隔離 &amp; Root/密碼工具</button>
+          <button class="tab-btn" onclick="switchArchTab('tab-domain', this)">🌐 自訂網域託管 Proton / SimpleLogin</button>
+          <button class="tab-btn" onclick="switchArchTab('tab-network', this)">🏠 家居 Router &amp; Windows 隔離</button>
+          <button class="tab-btn" onclick="switchArchTab('tab-auth', this)">🔑 Passkey 與 2FA 防釣魚光譜</button>
+          <button class="tab-btn" onclick="switchArchTab('tab-backup', this)">💾 Passkey &amp; 2FAS 定期備份中心</button>
+        </div>
+
+        <!-- TAB 1: Identity Compartmentalization + Root Username & Passphrase -->
+        <div id="tab-identity" class="tab-panel active">
+          <div class="split-2">
+            <div class="flow-diagram">
+              <div class="flow-node active" onclick="selectIdentityNode('web', this)">
+                <div class="flow-node-title"><span>1. 外部網站／香港券商／網購平台</span><span class="pill">Assume Breach</span></div>
+                <div class="flow-node-sub">每個網站使用獨立生成的 Email Alias（絕不用真實電郵或 Gmail `+` 分身）</div>
+              </div>
+              <div class="flow-arrow">▼ 經由 Proton Pass Plus (label.random) 雙向路由 ▼</div>
+              <div class="flow-node" onclick="selectIdentityNode('alias', this)">
+                <div class="flow-node-title"><span>2. Proton Pass Alias 隔離層</span><span class="pill pill-core">跨 iOS / Win / Android</span></div>
+                <div class="flow-node-sub">支援雙向收發（Receive &amp; Initiate Send），精準揪出洩密網站並一鍵 Disable</div>
+              </div>
+              <div class="flow-arrow">▼ 按風險級別分流轉寄至三層實體信箱 ▼</div>
+              <div class="tier-row">
+                <div class="flow-node" onclick="selectIdentityNode('tier1', this)">
+                  <div class="flow-node-title" style="font-size:0.84rem;">Tier 1: Root</div>
+                  <div class="flow-node-sub" style="font-size:0.76rem;">密碼庫 / Apple ID / 註冊商</div>
+                </div>
+                <div class="flow-node" onclick="selectIdentityNode('tier2', this)">
+                  <div class="flow-node-title" style="font-size:0.84rem;">Tier 2: 金融核心</div>
+                  <div class="flow-node-sub" style="font-size:0.76rem;">香港銀行 / 證券行</div>
+                </div>
+                <div class="flow-node" onclick="selectIdentityNode('tier3', this)">
+                  <div class="flow-node-title" style="font-size:0.84rem;">Tier 3: 日常網購</div>
+                  <div class="flow-node-sub" style="font-size:0.76rem;">訂閱 / 社交 / 購物</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-box" id="identityDetailBox">
+              <h4>1. 外部網站：為何必須棄用 Gmail `+` 號與「一信箱走天下」？</h4>
+              <ul class="detail-list">
+                <li><strong>Gmail `+` 分身無效</strong>：如 <code>name+ibkr@gmail.com</code>，黑客腳本只需一行程式碼即可剔除 <code>+</code> 後字元，直接還原真實主信箱。</li>
+                <li><strong>iCloud+ 限制</strong>：只能全部轉寄至同一 Apple ID 信箱，且無法用 Alias 主動發起（Initiate）新郵件給客服，亦不利混合生態管理。</li>
+                <li><strong>Proton Pass Plus 優勢</strong>：<code>label.random</code> 兼具辨識度與隨機性，支援跨平台同步，且可路由轉寄到不同實體收件箱。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Root Username & Passphrase Interactive Tools -->
+          <div class="tool-box">
+            <div class="mini-panel">
+              <h4>🔐 Root 根信箱命名指引與自檢器</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                Root 信箱（例如全新 Proton Mail）只用於登入密碼庫與核心帳戶，<strong>終身不對外公開</strong>。
+                ❌ 勿用真實姓名、拼音、生日年份、電話或舊 Gmail 前綴。
+                ✅ 建議使用「無關聯中性詞組 + 隨機字元」，好記防打錯（Typo-resistant）又抗 OSINT 關聯。
+              </p>
+              <div class="input-row">
+                <input type="text" id="rootUserInput" class="cyber-input" placeholder="輸入構思的前綴測試（如 maple.quartz84）" />
+                <button class="btn btn-cyan" onclick="checkRootUsername()">檢查強度</button>
+              </div>
+              <div class="feedback-box" id="rootUserFeedback" style="color:var(--text-muted);">
+                範例推薦結構：<code>cedar.kestrel49@proton.me</code> 或 <code>harbor.prism73@proton.me</code>（所有檢查純於本機運行，不會傳送任何資料）。
+              </div>
+            </div>
+
+            <div class="mini-panel">
+              <h4>🧠 高強度易記密碼建立法 (Diceware Passphrase)</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                放棄難記又易被字典規則破解的 <code>P@ssw0rd!</code>。挑選 <strong>4–6 個毫無邏輯關聯的隨機詞語</strong> 加符號數字（總長 20+ 字元）。人腦只需記住 <strong>2–3 組主密碼</strong>（裝置解鎖、密碼庫、Root 信箱），其餘交給密碼庫隨機生成。
+              </p>
+              <div class="passphrase-display" id="passphraseOut">kettle-banyan-83-prism-lantern</div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                <button class="btn btn-emerald" onclick="generatePassphrase()">🎲 生成隨機結構示範</button>
+                <span style="font-size:0.76rem; color:var(--amber);">⚠️ 僅供結構參考，請自行組字並用紙筆鎖入夾萬，勿存於雲端筆記！</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Custom Domain Step-by-Step -->
+        <div id="tab-domain" class="tab-panel">
+          <div class="pro-only-banner">
+            💡 <strong>資安專家進階策略（Vendor Lock-in 防禦）：</strong> 如果依賴 <code>@proton.me</code>，一旦帳號被誤封（False Positive）將失去所有 Alias。購買並託管專屬網域（Custom Domain），即使將來轉用其他郵件商，只需改 DNS MX 紀錄即可於數分鐘內無痛取回控制權。
+          </div>
+
+          <div class="stepper">
+            <div class="step-item open">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 01</span> 揀選無個人特徵網域與安全註冊商 (Registrar)</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <ul>
+                  <li><strong>網域命名</strong>：避免用真實姓名（例如避免 <code>chan-taiman.com</code>），可選中性抽象短詞搭配高信譽後綴（如 <code>.com</code>、<code>.net</code>、<code>.me</code>），避開易被當垃圾信的冷門平價後綴。</li>
+                  <li><strong>可靠註冊商</strong>：選用支援免費 <strong>WHOIS 隱私保護</strong>、<strong>DNSSEC</strong>、<strong>Registrar Lock</strong> 及 <strong>Hardware Key (YubiKey) 2FA</strong> 的註冊商（推薦 <strong>Cloudflare Registrar</strong> 或 <strong>Porkbun</strong>）。</li>
+                  <li><strong>續期防搶註</strong>：開啟 <strong>Auto-Renew</strong> 並一次續費 3–5 年，確保網域永不會因信用卡過期而失效被人搶註接收您的銀行信件。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 02</span> 規劃 DNS 路由分流：Apex 主網域 vs Subdomain 子網域</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <p><strong>強烈建議採用「子網域隔離」架構：</strong></p>
+                <ul>
+                  <li><strong>Root 根信箱</strong>：繼續保留原生加密地址（如 <code>random@proton.me</code>），不綁定自訂網域，免受網域到期影響。</li>
+                  <li><strong>正式聯絡／金融核心（主網域）</strong>：<code>@yourdomain.com</code> 接駁至 Proton Mail，用於較正式個人通訊。</li>
+                  <li><strong>日常 Alias 專用（子網域）</strong>：開設 <code>@alias.yourdomain.com</code> 或 <code>@sl.yourdomain.com</code> 專門託管給 <strong>SimpleLogin / Proton Pass</strong>。這樣主網域與 Alias 網域的 MX 紀錄互不干擾，未來切換 Alias 服務商時極之乾淨。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 03</span> 於 Proton / SimpleLogin 後台新增網域</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <ul>
+                  <li><strong>託管給 SimpleLogin / Proton Pass</strong>（推薦用作 Alias）：登入 SimpleLogin（可使用 Proton 帳號無縫登入）或 Proton Pass 網頁版後台 → 前往 <code>Domains</code> → 點擊 <code>Add domain</code> → 輸入您的子網域（例如 <code>alias.yourdomain.com</code>）。</li>
+                  <li><strong>若主網域託管給 Proton Mail</strong>：登入 Proton Mail 網頁版 → <code>Settings</code> → <code>Domain names</code> → <code>Add domain</code>。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 04</span> 於註冊商 DNS 面板配置五大關鍵紀錄</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <p>在 Cloudflare / Porkbun 的 DNS 管理頁依次加入後台提供的值（記得先刪除任何舊有或預設的 MX 紀錄）：</p>
+                <table class="dns-table">
+                  <thead>
+                    <tr>
+                      <th>紀錄類型</th>
+                      <th>Host / Name</th>
+                      <th>作用與注意事項</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>TXT (驗證)</code></td>
+                      <td><code>@</code> 或 <code>alias</code></td>
+                      <td>證明網域擁有權（如 <code>sl-verification=...</code> 或 <code>protonmail-verification=...</code>）</td>
+                    </tr>
+                    <tr>
+                      <td><code>MX</code></td>
+                      <td><code>@</code> 或 <code>alias</code></td>
+                      <td>決定寄給此網域的信件去向（指向 SimpleLogin <code>mx1/mx2.simplelogin.co</code> 或 Proton 伺服器）。<strong>必須刪除舊 MX</strong>。</td>
+                    </tr>
+                    <tr>
+                      <td><code>TXT (SPF)</code></td>
+                      <td><code>@</code> 或 <code>alias</code></td>
+                      <td>授權誰可代表您的網域發信（如 <code>v=spf1 include:simplelogin.co ~all</code>），確保用 Alias 主動發信不跌入 Spam。</td>
+                    </tr>
+                    <tr>
+                      <td><code>CNAME / TXT (DKIM)</code></td>
+                      <td>按後台指示 (如 <code>dkim._domainkey</code>)</td>
+                      <td>為每封寄出的信加上加密簽章。<strong>若用 Cloudflare DNS，CNAME 必須關閉橙色 Proxy（設為 DNS Only / 灰雲）</strong>！</td>
+                    </tr>
+                    <tr>
+                      <td><code>TXT (DMARC)</code></td>
+                      <td><code>_dmarc</code> 或 <code>_dmarc.alias</code></td>
+                      <td>防止黑客冒充您的網域發釣魚信。初期測試可設 <code>v=DMARC1; p=quarantine;</code>，確認無誤後改為 <code>p=reject;</code>。</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 05</span> 設定生成規則（Catch-all 陷阱）與雙向收發測試</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <ul>
+                  <li><strong>Catch-all 建議</strong>：雖然開啟 Catch-all 可隨口編出任何前綴直接收信，但亦容易遭字典式垃圾信轟炸（Spam Blast）。較佳做法是<strong>關閉 Catch-all</strong>，統一透過 Proton Pass / SimpleLogin 插件自動生成 <code>label.random@alias.yourdomain.com</code>（或設定只允許特定字尾規則自動生成）。</li>
+                  <li><strong>雙向實測</strong>：
+                    <ol style="padding-left:1.2rem; margin-top:0.3rem;">
+                      <li>用外部信箱寄一封測試信到新 Alias → 確認目標分類信箱成功收到。</li>
+                      <li>在目標信箱點擊「回覆」，或於 Proton Pass 後台建立 <strong>Reverse Alias</strong> 主動寄信出去 → 檢查收件方顯示的來源是否為 Alias（完全隱藏真實信箱），且 <strong>SPF 與 DKIM 均顯示 PASS</strong>。</li>
+                    </ol>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-item">
+              <button class="step-head" onclick="toggleStep(this)">
+                <span><span class="step-num">STEP 06</span> 鎖定註冊商帳戶與制定災難撤退預案</span>
+                <span>▼</span>
+              </button>
+              <div class="step-body">
+                <ul>
+                  <li>於註冊商開啟 <strong>Registrar Lock（禁止未授權轉移）</strong> 與 <strong>DNSSEC</strong>。</li>
+                  <li>用 <strong>Tier 1 Root 信箱</strong> 及 <strong>YubiKey / 2FAS</strong> 嚴密保護註冊商登入（註冊商被盜等於整個電郵網域被劫持！）。</li>
+                  <li><strong>終身逃生門</strong>：將來不論任何原因離開 Proton / SimpleLogin，只需登入註冊商修改 MX 紀錄指向新服務商，所有過百個網站的通訊即時恢復，真正做到無痛遷移。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Network & Browser Isolation -->
+        <div id="tab-network" class="tab-panel">
+          <div class="topo-grid">
+            <div class="net-zone main">
+              <h4 style="color:var(--cyan); margin-bottom:0.4rem;">🛡️ 主網絡 (Main Network) — 可信計算區</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted);">Router 須確認非 EOL（End of Life）、更新最新 Firmware、<strong>停用 Remote Management（遙距管理）</strong>並更改預設 Admin 強密碼。</p>
+
+              <div class="device-box">
+                <strong style="color:#fff;">💻 Windows 電腦（端點安全 + 雙瀏覽器隔離）</strong>
+                <ul class="detail-list" style="margin-top:0.35rem;">
+                  <li><strong>Browser A（金融專區｜如獨立 Brave 或無擴充 Chrome Profile）</strong>：僅供登入香港銀行、券商、Root 信箱。<strong>嚴禁安裝任何 Extension</strong>，離開務必 <strong>Explicit Logout（明確登出）</strong>（關閉分頁不會終止 Server Session，易遭 Infostealer 劫持 Cookie）。</li>
+                  <li><strong>Browser B（日常上網｜Chrome / Edge）</strong>：YouTube、網購、一般瀏覽，可裝 AdBlocker。</li>
+                  <li><strong>端點鐵律</strong>：開啟 Windows Defender、系統自動更新，<strong>嚴禁下載盜版軟件</strong>（防 Keylogger 令零存取加密失效）。</li>
+                </ul>
+              </div>
+
+              <div class="device-box">
+                <strong style="color:#fff;">📱 iPhone &amp; 🤖 Android（雙機混合管理）</strong>
+                <p style="font-size:0.81rem; color:var(--text-muted); margin-top:0.25rem;">
+                  安裝跨平台密碼庫（Proton Pass）與獨立 2FA（2FAS App）。切忌開啟未加密的第三方鍵盤或來歷不明 APK。
+                </p>
+              </div>
+            </div>
+
+            <div class="net-zone guest">
+              <h4 style="color:var(--amber); margin-bottom:0.4rem;">⚠️ 訪客網絡 (Guest Network) — 智能家電隔離區</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted);">
+                家中的智能家電長期缺乏安全更新，極易成為黑客滲透家庭內網的切入點。透過 Router 啟用 Guest Network 並關閉「允許訪客互相存取／存取內網 (AP Isolation)」，切斷橫向移動路徑。
+              </p>
+              <div class="device-box">
+                <strong>📷 IP Cam / 閉路電視</strong> — 斷開與 Windows 電腦的內網通訊，防止被入侵後監控或進行 ARP 流量劫持。
+              </div>
+              <div class="device-box">
+                <strong>📺 智能電視 / 機頂盒 / 智能喇叭 / 燈泡</strong> — 全部改連 Guest Wi-Fi SSID，即使家電被綁架為殭屍網絡，亦無法觸及 Main Network 中的券商連線。
+              </div>
+              <div class="callout callout-warn">
+                <strong>Router 檢查提醒：</strong> 「能上網不等於安全（Functionality Is Not Security）」。若家中的 Router 廠商已停止安全更新（EOL），請立刻更換新機型，否則駭客掃描攻擊該舊路由器幾乎是零成本。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: 2FA & Passkey Spectrum -->
+        <div id="tab-auth" class="tab-panel">
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.9rem;">
+            並非所有雙重認證（2FA）都一樣安全。點擊下方各驗證方式，查看它們對抗現代 <strong>AiTM（中間人釣魚代理）</strong> 與 <strong>SIM Swapping</strong> 的真實防禦力：
+          </p>
+          <div class="spectrum-bar">
+            <div class="spec-node" onclick="selectAuth('email', this)">
+              <div style="font-weight:700; font-size:0.88rem;">Email Codes</div>
+              <span class="spec-score" style="background:var(--crimson-dim); color:#fca5a5;">極高風險</span>
+            </div>
+            <div class="spec-node" onclick="selectAuth('sms', this)">
+              <div style="font-weight:700; font-size:0.88rem;">SMS OTP</div>
+              <span class="spec-score" style="background:var(--crimson-dim); color:#fca5a5;">易被釣魚/劫持</span>
+            </div>
+            <div class="spec-node" onclick="selectAuth('totp', this)">
+              <div style="font-weight:700; font-size:0.88rem;">2FAS App (TOTP)</div>
+              <span class="spec-score" style="background:var(--amber-dim); color:#fcd34d;">中階｜需防釣魚</span>
+            </div>
+            <div class="spec-node" onclick="selectAuth('push', this)">
+              <div style="font-weight:700; font-size:0.88rem;">銀行 App 推播</div>
+              <span class="spec-score" style="background:var(--amber-dim); color:#fcd34d;">銀行必選替代</span>
+            </div>
+            <div class="spec-node active" onclick="selectAuth('passkey', this)">
+              <div style="font-weight:700; font-size:0.88rem;">Passkey (FIDO2)</div>
+              <span class="spec-score" style="background:var(--emerald-dim); color:#6ee7b7;">防釣魚首選</span>
+            </div>
+            <div class="spec-node" onclick="selectAuth('yubikey', this)">
+              <div style="font-weight:700; font-size:0.88rem;">YubiKey × 3</div>
+              <span class="spec-score" style="background:var(--cyan-dim); color:var(--cyan);">頂級軍事級防線</span>
+            </div>
+          </div>
+
+          <div class="detail-box" id="authDetailBox">
+            <h4>Passkey（跨平台存放於 Proton Pass / Bitwarden）：對抗 AiTM 釣魚的終極武器</h4>
+            <ul class="detail-list">
+              <li><strong>網域綁定（Domain Binding）</strong>：Passkey 在密碼學上與真實網站的網域死死綁定。即使 AI 做出一個肉眼完全無法分辨的假券商網站（如 <code>futu-hk-login.com</code>），系統也<strong>絕對不會交出</strong>真網域的 Passkey，比人腦判斷可靠百倍。</li>
+              <li><strong>混合生態建議</strong>：切勿只把 Passkey 存在 Apple iCloud Keychain 或 Google 帳戶，否則在 Windows 與 Android 之間換機或失守時會被生態系鎖死。請優先存於跨平台獨立密碼庫，並配合「多重 Passkey 註冊法」。</li>
+              <li><strong>職責分離鐵律</strong>：密碼庫（如 Proton Pass）本身的 2FA，<strong>絕對不可</strong>存放在密碼庫自己裡面，必須交給獨立的 <strong>2FAS App</strong> 或 <strong>YubiKey</strong>！</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TAB 5: Passkey & 2FAS Regular Backup Hub -->
+        <div id="tab-backup" class="tab-panel">
+          <div class="backup-tracker">
+            <div>
+              <div style="font-weight:700; font-size:1rem; color:#6ee7b7;">📅 每季定期備份追蹤器 (Quarterly Backup &amp; Drill)</div>
+              <div id="backupStatusText" style="font-size:0.84rem; color:#cbd5e1; margin-top:0.2rem;">尚未記錄任何備份日期。建議每 90 日（每季一次）及每次新增重要銀行／券商帳號後立即執行備份。</div>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <button class="btn btn-emerald" onclick="markBackupToday()">✓ 記錄今日已完成備份與演練</button>
+            </div>
+          </div>
+
+          <div class="backup-grid">
+            <div class="mini-panel">
+              <h4 style="color:var(--cyan);">1️⃣ 2FAS App 跨平台加密備份指引</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.6rem;">
+                <strong>為何不能只靠雲端同步？</strong> 在 iPhone + Android 混合生態中，iOS 用 iCloud 而 Android 用 Google Drive，兩者互不相通；一旦雲端帳號被盜或同步誤覆蓋，所有驗證碼會同時消失。
+              </p>
+              <ol class="detail-list">
+                <li><strong>加密匯出檔案</strong>：打開 2FAS App → <code>Settings（設定）</code> → <code>Backup（備份）</code> → <code>Export to file（匯出至檔案）</code>。</li>
+                <li><strong>強制設定加密密碼</strong>：匯出時<strong>必須開啟密碼保護（Password-protected <code>.2fas</code>）</strong>，否則內部 TOTP 種子碼將為明文！</li>
+                <li><strong>跨雙機 + 雙加密 USB 儲存</strong>：透過本地安全方式（如 USB 線或隔空傳送後刪除暫存）將加密 <code>.2fas</code> 匯入另一部備用手機，並存入<strong>兩隻不同位置的加密 USB 手指</strong>（切忌明文電郵給自己）。</li>
+                <li><strong>極端紙本保底</strong>：將最核心 3–5 個 Root 帳戶（Proton、Apple ID、Google、註冊商）的原始 Secret Key 或救援碼，抄寫鎖於家中防火夾萬。</li>
+              </ol>
+            </div>
+
+            <div class="mini-panel">
+              <h4 style="color:var(--purple);">2️⃣ Passkey 防鎖死「三重冗餘」備份策略</h4>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.6rem;">
+                <strong>認清密碼學限制：</strong> 存於系統端（如 Windows Hello / iCloud）的 Passkey 私鑰<strong>大多無法像密碼一樣單獨匯出</strong>。因此 Passkey 必須靠「多重註冊 + 整庫備份」來防範永久鎖死：
+              </p>
+              <ol class="detail-list">
+                <li><strong>多重 Passkey 註冊法（最重要！）</strong>：任何核心服務（Google、Apple ID、Microsoft、支援之券商）均允許綁定多把 Passkey。<strong>務必至少註冊兩組獨立來源</strong>：例如 Passkey #1 存於跨平台 Proton Pass + Passkey #2 綁定實體 YubiKey（或備用手機）。</li>
+                <li><strong>跨平台密碼庫加密匯出</strong>：每季於 Windows 上將 Proton Pass / Bitwarden 密碼庫以 <strong>加密格式（Encrypted JSON / PGP）</strong> 完整匯出至加密 USB（匯出前需留意工具版本對 Passkey 匯出的支援度）。</li>
+                <li><strong>保管 Vault Recovery Kit（恢復套件）</strong>：將密碼庫的 12 字助記詞 / Recovery Phrase 及各銀行券商的 One-time Recovery Codes 實體列印放夾萬。</li>
+                <li><strong>每季還原演練 (Restore Drill)</strong>：每季真正測試一次用密碼打開 <code>.2fas</code> 加密檔及檢查加密 USB 讀寫正常。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 3: 3-Month Phased Action Checklist -->
+    <section id="checklist" class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="num">03</span> 個人化 3 個月分階段行動 Check-list</h2>
+          <p class="section-desc">避免週末一次過全改造成帳號鎖死（Security Fatigue）。按月循序漸進，點擊項目可展開詳細指引，所有進度自動儲存。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="phase-bar">
+          <div class="tabs-bar" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+            <button class="tab-btn active" onclick="switchPhase('m1', this)">Month 1：止血與核心根基</button>
+            <button class="tab-btn" onclick="switchPhase('m2', this)">Month 2：身分隔離與日常遷移</button>
+            <button class="tab-btn" onclick="switchPhase('m3', this)">Month 3：全面鞏固與定期備份</button>
+          </div>
+          <div id="phaseStats" style="font-family:var(--font-mono); font-size:0.84rem; color:var(--cyan);"></div>
+        </div>
+
+        <div class="pro-only-banner">
+          🟣 已開啟「資安專家進階模式 (Pro)」：清單已顯示進階防禦項目（包括自訂網域 Custom Domain、3 把 YubiKey、夾萬紙本備份與離線匯出）。
+        </div>
+
+        <div class="checklist-grid" id="checklistContainer"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Incident Response Playbook -->
+    <section id="playbook" class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="num">04</span> 香港高危情境應急處置手冊 (Incident Playbook)</h2>
+          <p class="section-desc">遇上突發資安危機時不要慌張，依照以下優先次序快速「截斷爆炸半徑」。</p>
+        </div>
+      </div>
+
+      <div class="playbook-grid">
+        <div class="incident-card">
+          <h3>🚨 情境 1：收到疑似香港銀行／券商 SMS（懷疑 Apple Pay 綁卡釣魚）</h3>
+          <ol class="incident-steps">
+            <li><strong>切勿點擊任何 SMS 連結</strong>，亦不可向任何人或網頁輸入 SMS OTP。</li>
+            <li>手動打開官方銀行／券商 App（或打卡片背面官方電話）核實有否異常綁卡或登入紀錄。</li>
+            <li>若已誤入假網頁並輸入過驗證碼：<strong>立即致電銀行停卡／凍結帳戶</strong>、更改網上銀行密碼、要求撤銷所有已綁定的 Apple Pay Token。</li>
+            <li>事後檢視是否可將該銀行驗證改為 App 推播／流動保安編碼，並查閱環聯 TU 報告。</li>
+          </ol>
+        </div>
+
+        <div class="incident-card">
+          <h3>💻 情境 2：懷疑 Windows 電腦中毒／安裝了可疑軟件</h3>
+          <ol class="incident-steps">
+            <li><strong>立即斷開 Windows 網絡連線</strong>（拔網線或關 Wi-Fi），阻止 Infostealer 繼續回傳 Session Cookies。</li>
+            <li><strong>改用乾淨的 iPhone / Android 手機</strong>，登入核心券商、銀行、Root 信箱及密碼庫，執行「登出所有裝置 (Log out all sessions)」並更改主密碼。</li>
+            <li>切勿直接用該中毒電腦輸入任何密碼或插入加密 USB 備份手指！</li>
+            <li>徹底重裝 Windows（Clean Install）或進行離線全盤掃描，確認乾淨後才恢復使用 Browser A。</li>
+          </ol>
+        </div>
+
+        <div class="incident-card">
+          <h3>📧 情境 3：某個 Alias 突然收到垃圾信或精準釣魚郵件</h3>
+          <ol class="incident-steps">
+            <li>透過該 Alias 前綴（<code>label.random</code>）立即識別是哪一間公司或第三方外洩了你的資料。</li>
+            <li>若該網站已無需使用：直接在 Proton Pass / SimpleLogin <strong>Disable 或刪除該 Alias</strong>，從此完全收不到騷擾。</li>
+            <li>若仍需使用該服務：生成一個<strong>全新 Alias</strong> 登入該網站替換舊電郵，同時更改該網站密碼（因該網站資料庫極可能已外洩），再停用舊 Alias。</li>
+          </ol>
+        </div>
+
+        <div class="incident-card">
+          <h3>📱 情境 4：遺失主力 iPhone 或 Android 手機</h3>
+          <ol class="incident-steps">
+            <li>立即透過另一裝置啟動「尋找／遙距抹除 (Remote Wipe)」，並通知香港電訊商<strong>補領／停用舊 SIM 卡</strong>（防實體 SIM 被拔出收 SMS OTP）。</li>
+            <li>使用家中的<strong>備用手機（預先同步好 2FAS）</strong>或<strong>夾萬內的 Recovery Codes / 備用 YubiKey</strong> 登入 Core 帳戶。</li>
+            <li>於 Google、Apple ID、Proton Pass、銀行券商後台移除遺失裝置的授權及舊 Passkey。</li>
+            <li>購置新機後，使用最新一季的加密 <code>.2fas</code> 備份檔快速還原。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Glossary -->
+    <section id="glossary" class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title"><span class="num">05</span> 資安核心概念速查詞典</h2>
+          <p class="section-desc">點擊以下任何專有名詞標籤，即時查閱講座與資安專家的白話解釋。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="glossary-grid" id="glossaryChips"></div>
+        <div class="detail-box" id="glossaryDetail">
+          <h4>點擊上方任何術語標籤以查看詳細解析</h4>
+          <p style="font-size:0.86rem; color:var(--text-muted);">涵蓋《匯君講座》與《資安專家建議》全部關鍵概念。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Personal Cyber Defense Action Guide (HK Hybrid Ecosystem) ｜ 100% 離線單檔運作・零外部追蹤請求・進度儲存於本機瀏覽器</p>
+  </footer>
+
+  <script>
+    // ==================== DATA DEFINITIONS ====================
+    const STORAGE_KEY = 'cyber_defense_hk_v1';
+
+    const IDENTITY_DETAILS = {
+      web: {
+        title: '1. 外部網站：為何必須棄用 Gmail `+` 號與「一信箱走天下」？',
+        items: [
+          '<strong>Gmail `+` 分身形同虛設</strong>：例如 <code>name+shop@gmail.com</code>，黑客腳本只需一行程式便可刪走 `+` 後字串，直接還原出你的真實信箱。',
+          '<strong>iCloud+ 限制</strong>：全隨機字串難以辨識註冊來源，只可轉寄到單一 Apple ID，且不支援用 Alias 主動發起（Initiate）新郵件。',
+          '<strong>Proton Pass Plus 最佳解法</strong>：採用 <code>label.random</code> 結構，兼顧辨識度與隨機性，並支援跨平台與雙向收發。'
+        ]
+      },
+      alias: {
+        title: '2. Proton Pass Alias 隔離層：建立可隨時切斷的防火牆',
+        items: [
+          '<strong>雙向隱匿（Receive &amp; Initiate Send）</strong>：無論回覆或主動發信聯絡銀行／商戶客服，都透過 Reverse Alias 進行，永遠不暴露背後真實收件箱。',
+          '<strong>精準問責與一鍵停用</strong>：一旦某個 Alias 出現釣魚信，立即知道是哪間機構被駭或賣資料，一鍵 Disable 即可止血。',
+          '<strong>混合生態無縫同步</strong>：同時支援 Windows 瀏覽器、iPhone 及 Android，完美取代 Google 密碼工具。'
+        ]
+      },
+      tier1: {
+        title: 'Tier 1：Root 根信箱（極密持久層）',
+        items: [
+          '<strong>建議服務</strong>：採用 Zero-access encryption 的 Proton Mail（連服務商都無法掃描內容訓練 AI）。',
+          '<strong>唯一用途</strong>：只用作登入密碼管理器、Apple ID、主力 Google、網域註冊商（Cloudflare/Porkbun）。',
+          '<strong>鐵律</strong>：絕不印於卡片、絕不向親友透露、絕不用作註冊任何普通網站或券商。'
+        ]
+      },
+      tier2: {
+        title: 'Tier 2：金融核心信箱（香港銀行／證券行專用）',
+        items: [
+          '<strong>獨立路由</strong>：把經 Proton Pass Alias 轉寄的香港銀行、券商（如 IBKR、富途、銀行證券等）通知集中於此獨立信箱。',
+          '<strong>隔離保護</strong>：即使日常網購信箱遭到垃圾信轟炸或外洩，你的金融信箱依然安靜乾淨，大幅降低誤中假銀行釣魚信的機率。'
+        ]
+      },
+      tier3: {
+        title: 'Tier 3：日常與網購信箱（高外洩承受層）',
+        items: [
+          '<strong>專門處理</strong>：Netflix、Amazon、HKTVmall、外賣平台、各類論壇與 AI 工具註冊。',
+          '<strong>Assume Breach 心態</strong>：預設這些商業網站資料庫遲早外洩，一旦個別 Alias 被濫用，直接棄用並重新生成一個即可。'
+        ]
+      }
+    };
+
+    const AUTH_DETAILS = {
+      email: {
+        title: 'Email Codes（電郵驗證碼）：最脆弱的環節',
+        items: [
+          '安全性完全依賴收信箱本身；若仍用單一 Gmail 且無強 2FA，一旦 Gmail 失守即全盤皆輸。',
+          '建議盡快全面停用 Email 作為主要 2FA 方式。'
+        ]
+      },
+      sms: {
+        title: 'SMS OTP（短訊驗證碼）：香港釣魚重災區',
+        items: [
+          '<strong>Apple Pay 綁卡漏洞（Provisioning）</strong>：許多香港 Apple Pay 盜刷案並非 NFC 被破，而是黑客發假短訊騙取用戶銀行 SMS OTP，直接將卡綁定至黑客自己的 iPhone！',
+          '<strong>SIM Swapping 風險</strong>：若身分資料已外洩，電訊商補卡流程可能成為弱點。應盡量於銀行 App 改用推播認證或流動保安編碼。'
+        ]
+      },
+      totp: {
+        title: '獨立第三方 2FA App（如 2FAS App）：職責分離的核心工具',
+        items: [
+          '<strong>為何不放密碼庫內？</strong> 必須遵守「金庫與鑰匙分開」原則。Root 帳戶（Proton、Apple ID、Google）與重要券商的 6 位數 TOTP 應放進獨立的 2FAS App。',
+          '<strong>防釣魚盲點</strong>：TOTP 本身仍可能被 AiTM 假網站即時轉發盜用，因此打開網頁前必須核對網址，或升級至 Passkey。'
+        ]
+      },
+      push: {
+        title: '香港銀行 App 推播認證 / 流動保安編碼',
+        items: [
+          '比 SMS OTP 安全得多，無需經由易被攔截的電訊商短訊通道。',
+          '<strong>注意疲勞點擊（MFA Fatigue）</strong>：只有當你自己正在操作轉帳或登入時才按下確認；若半夜突然彈出認證請求，應立即拒絕並聯絡銀行。'
+        ]
+      },
+      passkey: {
+        title: 'Passkey（跨平台存放於 Proton Pass / Bitwarden）：防釣魚首選',
+        items: [
+          '<strong>Cryptographic Proof（密碼學網域綁定）</strong>：Passkey 僅向合法綁定的真實網域提供簽章，從技術底層徹底免疫 AiTM 中間人釣魚網站。',
+          '<strong>混合生態注意</strong>：請優先儲存在跨平台的密碼庫，而非綁死於 iCloud 或 Chrome，並為核心帳戶註冊至少兩組獨立 Passkey 作冗餘。'
+        ]
+      },
+      yubikey: {
+        title: 'Hardware Key（3 把 USB-C + NFC YubiKey）：頂級軍事級防線 [Pro]',
+        items: [
+          '<strong>為何要 3 把？</strong> 1 把隨身（插 Windows USB-C / 輕觸 iPhone 及 Android NFC）、1 把留家安全位置、1 把存放異地或銀行保險箱／夾萬。',
+          '<strong>無法遙距竊取</strong>：沒有實體觸碰金鑰，世界上任何黑客都無法登入你的 Root 帳戶。',
+          '<strong>必須配合紙本 Recovery Codes</strong>：萬一 3 把金鑰全數損毀或遺失，系統提供的救援碼是你最後的救命底線。'
+        ]
+      }
+    };
+
+    const CHECKLIST_TASKS = [
+      // Month 1
+      {
+        id: 'm1_router',
+        phase: 'm1',
+        tier: 'core',
+        title: '檢查家用 Router EOL、更新 Firmware 並停用遙距管理',
+        tags: ['🏠 Router', 'Core'],
+        summary: '守住家居網絡 Entry Point，防止自動化掃描與 DNS 流量劫持。',
+        guide: '登入路由器管理介面：1) 查詢型號官網是否已 End of Life（停止安全更新），若已 EOL 請立即換機；2) 升級至最新 Firmware；3) 關閉 Remote Management（遙距從互聯網登入管理）；4) 修改預設 Admin 登入密碼為 16+ 字元隨機密碼。'
+      },
+      {
+        id: 'm1_iot',
+        phase: 'm1',
+        tier: 'core',
+        title: '啟用 Router Guest Network，將所有智能家電 (IoT) 徹底隔離',
+        tags: ['🏠 Router', 'Core'],
+        summary: '把 IP Cam、智能電視、燈泡等高風險家電踢出主網絡。',
+        guide: '在 Router 設定開啟一個獨立的 Guest Wi-Fi 名稱（SSID），並勾選「禁止訪客存取內部網絡 / AP Isolation」。將屋企所有智能家電逐一重新連接至此訪客網絡，確保它們無法觸及 Main Network 中的 Windows 電腦與手機。'
+      },
+      {
+        id: 'm1_browser',
+        phase: 'm1',
+        tier: 'core',
+        title: 'Windows 實施「雙瀏覽器隔離」及養成 Explicit Logout 習慣',
+        tags: ['💻 Windows', 'HK 券商/銀行', 'Core'],
+        summary: '截斷 Infostealer 透過瀏覽器擴充功能偷取券商 Session Cookies 的路徑。',
+        guide: '指定 Browser A（例如新安裝的 Brave 或全新獨立的 Chrome Profile，<strong>完全不安裝任何 Extension</strong>）只用來登入香港銀行、券商及 Root 信箱；日常瀏覽與 YouTube 全部用 Browser B。每次睇完戶口務必點擊頁面上的「登出 (Logout)」，切勿只關分頁！'
+      },
+      {
+        id: 'm1_root',
+        phase: 'm1',
+        tier: 'core',
+        title: '建立 Tier 1 Root 根信箱與跨平台獨立密碼庫 (Proton Pass Plus)',
+        tags: ['📱💻 跨平台', 'Core'],
+        summary: '設立高隱私 Root 身分（遵循中性命名與 20+ 字元 Passphrase 規則），開始脫離 Google 單一生態。',
+        guide: '註冊全新 Proton Mail 作為 Root 信箱（切忌含姓名、生日或舊 Gmail 前綴），並設一組 4–6 個無關聯隨機詞語組成的 Passphrase 主密碼（紙筆抄好鎖入夾萬）。同步於 iPhone、Windows、Android 安裝 Proton Pass，準備取代 Google 密碼工具。'
+      },
+      {
+        id: 'm1_2fas',
+        phase: 'm1',
+        tier: 'core',
+        title: '安裝獨立第三方 2FA App (2FAS)，落實「金庫與鑰匙分離」',
+        tags: ['📱 iPhone/Android', 'Core'],
+        summary: '絕對不可將 Proton Pass / Google / Apple ID 的 2FA 存放在密碼庫自己裡面。',
+        guide: '在 iPhone 與 Android 均安裝 2FAS App。將 Proton 帳戶、Google 主帳戶、Apple ID 及主要香港券商的 2FA 綁定至 2FAS，確保密碼庫與 2FA 徹底分家，消除 Single Point of Failure。'
+      },
+      {
+        id: 'm1_hk_sms',
+        phase: 'm1',
+        tier: 'core',
+        title: '檢視香港銀行及券商：停用 SMS OTP，凍結閒置信用卡並查閱環聯 TU',
+        tags: ['🇭🇰 HK 銀行/券商', 'Core'],
+        summary: '堵截 Apple Pay 綁卡釣魚與身分盜用借貸風險。',
+        guide: '1) 登入香港各主力銀行與券商，把驗證改為「App 推播認證 / 流動保安編碼」；2) 打開少用的銀行 App 將閒置信用卡設為「暫時凍結 (Freeze)」（大多數原有自動扣款仍能運作）；3) 主動查閱香港環聯（TU）信貸報告與啟用提示，監控有否異常借貸查詢。'
+      },
+
+      // Month 2
+      {
+        id: 'm2_tiers',
+        phase: 'm2',
+        tier: 'core',
+        title: '設立 Tier 2（金融專用）與 Tier 3（日常網購）收件信箱及 Alias 路由',
+        tags: ['📱💻 跨平台', 'Core'],
+        summary: '落實真正的 Compartmentalization，不再讓所有信件混雜於同一個 Gmail。',
+        guide: '在 Proton Pass 後台設定不同的轉寄目標信箱（Verified Mailboxes）。為金融帳單與日常網購建立不同層級的轉寄路徑，確保日後收到銀行或券商信件時不會與雜訊混淆。'
+      },
+      {
+        id: 'm2_migrate_fin',
+        phase: 'm2',
+        tier: 'core',
+        title: '逐步遷移高危帳戶（香港券商、銀行、支付工具）至獨立強密碼與 Alias',
+        tags: ['🇭🇰 HK 銀行/券商', 'Core'],
+        summary: '逐間機構為帳戶換上獨立生成的隨機密碼，與可能支援的獨立 Alias。',
+        guide: '登入每間香港證券行與網上理財（留意部分傳統香港銀行未必接受奇特電郵域名，若不接受可改用 Tier 2 金融實體信箱，其餘支援的券商與電子錢包盡量用獨立 Alias），並將密碼改為密碼庫隨機生成的 20+ 字元密碼，從 Google 密碼工具中刪除舊紀錄。'
+      },
+      {
+        id: 'm2_vcard',
+        phase: 'm2',
+        tier: 'core',
+        title: '網購與日常訂閱轉用虛擬卡（Disposable / 限額虛擬卡），清除網站已存卡號',
+        tags: ['🇭🇰 HK 消費', 'Core'],
+        summary: '利用香港虛擬銀行或電子錢包虛擬卡，停止在網店儲存實體信用卡資料。',
+        guide: '清理所有曾儲存過信用卡資料的網購平台（如外賣、航空公司、網店），刪除儲存的實體卡號。改用支援即時開關、獨立限額或一次性虛擬卡的服務（如 Mox / ZA / Revolut / Wise 等）進行網購及高風險平台付款。'
+      },
+      {
+        id: 'm2_domain',
+        phase: 'm2',
+        tier: 'pro',
+        title: '[專家進階] 購買 Custom Domain 並託管子網域至 Proton / SimpleLogin',
+        tags: ['🌐 Custom Domain', 'Pro'],
+        summary: '建立終身電郵控制權，徹底防範供應商鎖定 (Vendor Lock-in) 或誤封帳號風險。',
+        guide: '按上方「自訂網域託管精靈」Steps 1–6 操作：於 Cloudflare/Porkbun 註冊中性網域（開 WHOIS 隱私及多年續費）→ 將 <code>@alias.yourdomain.com</code> 接駁至 SimpleLogin/Proton Pass → 配齊 TXT/MX/SPF/DKIM/DMARC 五大紀錄 → 測試雙向收發及鎖定註冊商。'
+      },
+
+      // Month 3
+      {
+        id: 'm3_cleanup',
+        phase: 'm3',
+        tier: 'core',
+        title: '全面清理社交媒體與舊網購帳號：換 Alias、換隨機密碼並清空 Google 密碼工具',
+        tags: ['📱💻 跨平台', 'Core'],
+        summary: '完成大遷移，刪除不再使用的「殭屍帳號」，縮減數碼足跡。',
+        guide: '打開 Chrome / Google 密碼管理員清單，將剩餘的社交平台（IG、FB、X 等）、購物網與訂閱服務逐一在 Proton Pass 生成 <code>label.random</code> Alias 並更換隨機密碼。已完成遷移的舊紀錄應從 Google 密碼工具刪除，並關閉 Chrome 自動儲存密碼提示。'
+      },
+      {
+        id: 'm3_passkey',
+        phase: 'm3',
+        tier: 'core',
+        title: '為核心平台啟用跨平台 Passkey，並實踐「多重 Passkey 註冊法」',
+        tags: ['🔑 Passkey', 'Core'],
+        summary: '用網域綁定密碼學徹底防禦 AiTM 釣魚網站，同時防止單一裝置失靈鎖死。',
+        guide: '檢查 Google、Apple ID、Microsoft、GitHub 及支援 Passkey 的交易平台：將 Passkey 儲存於跨平台的 Proton Pass 中，並為同一帳號至少再註冊多一組備援 Passkey（例如同時綁定實體備用手機或 YubiKey）。'
+      },
+      {
+        id: 'm3_yubikey',
+        phase: 'm3',
+        tier: 'pro',
+        title: '[專家進階] 部署 3 把 NFC + USB-C YubiKey 並於夾萬存放紙本 Recovery Codes',
+        tags: ['🔐 YubiKey', 'Pro'],
+        summary: '為 Root 帳戶及最高資產帳戶加上不可遙距破解的實體硬體鎖。',
+        guide: '購買 3 把兼備 USB-C 與 NFC（兼容 Windows、iPhone 及 Android）的 YubiKey。將 3 把全數綁定至 Proton、Google、Apple ID、註冊商及核心券商；1 把隨身、1 把留家、1 把存放異地。將系統產生的 Recovery Codes 列印鎖入實體防火夾萬。'
+      },
+      {
+        id: 'm3_backup_drill',
+        phase: 'm3',
+        tier: 'core',
+        title: '執行首次「每季定期備份與還原演練」（2FAS + 密碼庫 + Recovery Kit）',
+        tags: ['💾 定期備份', 'Core'],
+        summary: '落實 Data Portability，確保就算服務商倒閉或雙機同時損壞都能完整救回所有帳戶。',
+        guide: '1) 於 2FAS 匯出<strong>有密碼保護</strong>的 <code>.2fas</code> 檔案，同步至備用手機並存入兩隻加密 USB；2) 於 Windows 將密碼庫以加密格式匯出至該加密 USB；3) 實測輸入密碼打開備份檔確認可讀，最後於上方「備份中心」按下紀錄今日已完成備份！'
+      }
+    ];
+
+    const GLOSSARY_TERMS = [
+      { term: 'Assume Breach', desc: '假設已被入侵思維。在 AI 時代必須假設過往留於飯店、網購的個人資料早就外洩，防禦重心在於限制「資料外洩後能造成的損害」而非幻想零外洩。' },
+      { term: 'Agentic Attack Era', desc: 'AI 代理攻擊時代。黑客利用 AI 自動化收集開源情報（OSINT）、撞庫及撰寫完美釣魚訊息，令攻擊成本降至趨近於零。' },
+      { term: 'AiTM (Adversary-in-the-Middle)', desc: '中間人釣魚攻擊。黑客架設反向代理假網站，即時轉發你的密碼與 6 位數 2FA 驗證碼進入真網站並偷取 Session。唯有網域綁定的 Passkey / YubiKey 能從根本免疫。' },
+      { term: 'Session Hijacking & Explicit Logout', desc: '連線劫持與明確登出。即使開啟了 2FA，只要 Windows 中的瀏覽器 Cookie 被 Infostealer 偷走，黑客就能直接繞過登入程序。關閉分頁不會終止伺服器 Session，必須按「登出」按鈕。' },
+      { term: 'Compartmentalization', desc: '隔離區隔策略。將數碼身分分拆成 Root、金融、日常不同層級並使用獨立 Alias，控制爆炸半徑（Blast Radius），避免火燒連環船。' },
+      { term: 'Separation of Duties', desc: '職責分離鐵律。即「不要將金庫與鑰匙放在一起」，密碼庫本身的 2FA 必須存放在獨立的 2FAS App 或 YubiKey，絕不可放回密碼庫內。' },
+      { term: 'Apple Pay Provisioning Risk', desc: 'Apple Pay 底層 NFC/Tokenization 極安全，真正漏洞在於「綁卡過程 (Provisioning)」。黑客常透過假銀行 SMS 騙取一次性短訊驗證碼，將你的信用卡綁定至黑客手機。' },
+      { term: 'Router EOL (End of Life)', desc: '路由器生命週期結束。廠商停止為該型號提供安全漏洞修補。「能上網不代表安全」，EOL 設備對自動化掃描工具來說是零成本肉雞，必須更換。' },
+      { term: 'Data Portability', desc: '數據可攜性。防範 Lifetime 服務商倒閉或鎖定風險（Vendor Lock-in），定期將密碼與 2FA 種子碼匯出作加密離線備份，及配合 Custom Domain 保留隨時搬家能力。' },
+      { term: 'TU (TransUnion 環聯)', desc: '香港個人信貸資料機構。定期監控 TU 報告與異常查詢提醒，是防止個人資料外洩後被黑客冒名申請貸款或新卡的重要最後防線。' }
+    ];
+
+    const WORDS = [
+      'banyan','kettle','prism','lantern','cedar','harbor','quartz','falcon','velvet','cobalt',
+      'glacier','cipher','anchor','bamboo','summit','horizon','amber','compass','beacon','pebble',
+      'orchid','thunder','marble','voyage','canyon','meadow','phoenix','crystal','nectar','willow'
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = {
+      mode: 'core', // 'core' | 'pro'
+      activePhase: 'm1',
+      checked: {},
+      lastBackupDate: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    // ==================== UI RENDERING ====================
+    function setMode(mode) {
+      state.mode = mode;
+      document.body.classList.toggle('pro-mode', mode === 'pro');
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      saveState();
+      renderChecklist();
+      updateGauge();
+    }
+
+    function switchArchTab(tabId, btn) {
+      document.querySelectorAll('#architecture .tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#architecture .tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function selectIdentityNode(key, el) {
+      document.querySelectorAll('#tab-identity .flow-node').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      const data = IDENTITY_DETAILS[key];
+      document.getElementById('identityDetailBox').innerHTML = `
+        <h4>${data.title}</h4>
+        <ul class="detail-list">${data.items.map(i => `<li>${i}</li>`).join('')}</ul>
+      `;
+    }
+
+    function selectAuth(key, el) {
+      document.querySelectorAll('.spec-node').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      const data = AUTH_DETAILS[key];
+      document.getElementById('authDetailBox').innerHTML = `
+        <h4>${data.title}</h4>
+        <ul class="detail-list">${data.items.map(i => `<li>${i}</li>`).join('')}</ul>
+      `;
+    }
+
+    function toggleStep(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    function switchPhase(phase, btn) {
+      state.activePhase = phase;
+      document.querySelectorAll('#checklist .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      saveState();
+      renderChecklist();
+    }
+
+    function toggleTask(id) {
+      state.checked[id] = !state.checked[id];
+      saveState();
+      renderChecklist();
+      updateGauge();
+    }
+
+    function toggleTaskGuide(id) {
+      const card = document.getElementById('task_' + id);
+      if (card) card.classList.toggle('expanded');
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      const visibleTasks = CHECKLIST_TASKS.filter(t => {
+        if (t.phase !== state.activePhase) return false;
+        if (state.mode === 'core' && t.tier === 'pro') return false;
+        return true;
+      });
+
+      const doneCount = visibleTasks.filter(t => !!state.checked[t.id]).length;
+      document.getElementById('phaseStats').textContent = `本階段完成度：${doneCount} / ${visibleTasks.length}`;
+
+      container.innerHTML = visibleTasks.map(t => {
+        const isDone = !!state.checked[t.id];
+        const badges = t.tags.map(tag => {
+          let cls = 'pill';
+          if (tag === 'Pro') cls += ' pill-pro';
+          else if (tag === 'Core') cls += ' pill-core';
+          else if (tag.includes('HK')) cls += ' pill-hk';
+          return `<span class="${cls}">${tag}</span>`;
+        }).join('');
+
+        return `
+          <div class="task-card ${isDone ? 'done' : ''}" id="task_${t.id}">
+            <div class="task-top">
+              <input type="checkbox" class="task-check" ${isDone ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+              <div class="task-main">
+                <div class="task-title">
+                  <span class="task-title-text">${t.title}</span>
+                  ${badges}
+                </div>
+                <div class="task-summary">${t.summary}</div>
+              </div>
+              <button class="task-expand-btn" onclick="toggleTaskGuide('${t.id}')">操作指引 ▼</button>
+            </div>
+            <div class="task-guide">${t.guide}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGauge() {
+      const relevant = CHECKLIST_TASKS.filter(t => state.mode === 'pro' || t.tier === 'core');
+      const total = relevant.length;
+      const done = relevant.filter(t => !!state.checked[t.id]).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      const circumference = 2 * Math.PI * 68; // ~427.25
+      const offset = circumference - (pct / 100) * circumference;
+      const circle = document.getElementById('gaugeCircle');
+      circle.style.strokeDashoffset = offset;
+
+      let color = '#ef4444';
+      let tierText = 'LEVEL 1: ACCESSIBLE PREY (高危狀態)';
+      let tierBg = 'var(--crimson-dim)';
+      let tierColor = '#fca5a5';
+
+      if (pct >= 25 && pct < 60) {
+        color = '#f59e0b';
+        tierText = 'LEVEL 2: TRANSITIONING (正在築牆)';
+        tierBg = 'var(--amber-dim)';
+        tierColor = '#fcd34d';
+      } else if (pct >= 60 && pct < 90) {
+        color = '#00f0ff';
+        tierText = 'LEVEL 3: HARDENED TARGET (硬骨頭防線)';
+        tierBg = 'var(--cyan-dim)';
+        tierColor = 'var(--cyan)';
+      } else if (pct >= 90) {
+        color = '#10b981';
+        tierText = 'LEVEL 4: SOVEREIGN FORTRESS (鋼鐵堡壘)';
+        tierBg = 'var(--emerald-dim)';
+        tierColor = '#6ee7b7';
+      }
+
+      circle.style.stroke = color;
+      document.getElementById('gaugePct').textContent = pct + '%';
+      document.getElementById('gaugeCount').textContent = `${done} / ${total} 項目已完成`;
+
+      const badge = document.getElementById('tierBadge');
+      badge.textContent = tierText;
+      badge.style.background = tierBg;
+      badge.style.color = tierColor;
+    }
+
+    // ==================== INTERACTIVE TOOLS ====================
+    function checkRootUsername() {
+      const val = document.getElementById('rootUserInput').value.trim().split('@')[0];
+      const box = document.getElementById('rootUserFeedback');
+      if (!val) {
+        box.innerHTML = '<span style="color:var(--amber);">請先輸入一個打算使用的帳戶前綴（例如 <code>cedar.kestrel49</code>）。</span>';
+        return;
+      }
+
+      const warnings = [];
+      if (val.length < 10) warnings.push('長度偏短（建議至少 10–14 字元以上，減低碰撞與猜測風險）。');
+      if (/(19[5-9]\d|20[0-2]\d)/.test(val)) warnings.push('偵測到疑似出生或常見年份數字，極易被 AI/OSINT 關聯！');
+      if (/\d{4,}/.test(val)) warnings.push('包含連續 4 位以上數字（切勿使用電話號碼或生日月日）。');
+      if (/^(chan|wong|li|cheung|leung|ho|ng|lau|lam|david|peter|mary|john|kevin|admin|root|bank)/i.test(val)) {
+        warnings.push('包含常見姓氏、英文名或高危關鍵字（如 admin/bank），容易暴露個人特徵或遭暴力撞庫。');
+      }
+      if (/^[a-z]+$/i.test(val)) warnings.push('只有純英文字母，建議加入分隔符（<code>.</code>）與兩位無意義隨機數字提升不可預測性。');
+
+      if (warnings.length === 0) {
+        box.innerHTML = `<span style="color:var(--emerald);">✅ <strong>結構優良！</strong> 前綴 <code>${escapeHtml(val)}</code> 兼具長度、中性防關聯與抗手誤特性。切記：建立後永不用作外部網站註冊！</span>`;
+      } else {
+        box.innerHTML = `<span style="color:#fca5a5;">⚠️ <strong>發現潛在風險：</strong><ul style="padding-left:1.1rem; margin-top:0.25rem;">${warnings.map(w => `<li>${w}</li>`).join('')}</ul></span>`;
+      }
+    }
+
+    function secureRandInt(max) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function generatePassphrase() {
+      const picked = [];
+      for (let i = 0; i < 4; i++) {
+        picked.push(WORDS[secureRandInt(WORDS.length)]);
+      }
+      const num = 10 + secureRandInt(89);
+      const seps = ['-', '.', '_'];
+      const sep = seps[secureRandInt(seps.length)];
+      const result = `${picked[0]}${sep}${picked[1]}${sep}${num}${sep}${picked[2]}${sep}${picked[3]}`;
+      document.getElementById('passphraseOut').textContent = result;
+    }
+
+    // ==================== BACKUP TRACKER ====================
+    function markBackupToday() {
+      state.lastBackupDate = new Date().toISOString();
+      saveState();
+      renderBackupStatus();
+    }
+
+    function renderBackupStatus() {
+      const el = document.getElementById('backupStatusText');
+      if (!state.lastBackupDate) {
+        el.innerHTML = '尚未記錄任何備份日期。建議 <strong>每 90 日（每季一次）</strong> 及每次新增重要銀行／券商帳號後立即執行加密備份與還原測試。';
+        return;
+      }
+      const last = new Date(state.lastBackupDate);
+      const now = new Date();
+      const diffDays = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+      const nextDate = new Date(last.getTime() + 90 * 24 * 60 * 60 * 1000);
+      const fmtLast = last.toLocaleDateString('zh-HK');
+      const fmtNext = nextDate.toLocaleDateString('zh-HK');
+
+      if (diffDays > 90) {
+        el.innerHTML = `<span style="color:#fca5a5;">⚠️ 距離上次備份（${fmtLast}）已過 <strong>${diffDays} 天</strong>（已超時！）。請立即進行 2FAS 加密匯出與密碼庫離線備份。</span>`;
+      } else {
+        el.innerHTML = `<span style="color:#6ee7b7;">✅ 上次已完成備份及演練：<strong>${fmtLast}</strong>（距今 ${diffDays} 天）。下次建議檢查日期：<strong>${fmtNext}</strong>。</span>`;
+      }
+    }
+
+    // ==================== GLOSSARY ====================
+    function renderGlossary() {
+      const wrap = document.getElementById('glossaryChips');
+      wrap.innerHTML = GLOSSARY_TERMS.map((g, idx) => `
+        <button class="term-chip ${idx === 0 ? 'active' : ''}" onclick="selectTerm(${idx}, this)">${g.term}</button>
+      `).join('');
+      selectTerm(0, wrap.children[0]);
+    }
+
+    function selectTerm(idx, btn) {
+      document.querySelectorAll('.term-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const item = GLOSSARY_TERMS[idx];
+      document.getElementById('glossaryDetail').innerHTML = `
+        <h4>${item.term}</h4>
+        <p style="font-size:0.88rem; color:#cbd5e1;">${item.desc}</p>
+      `;
+    }
+
+    // ==================== EXPORT / IMPORT / RESET ====================
+    function exportProgress() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cyber-defense-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('importFile').click();
+    }
+
+    function importProgress(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && typeof data === 'object') {
+            state = { ...state, ...data };
+            saveState();
+            initUI();
+            alert('進度匯入成功！');
+          }
+        } catch (err) {
+          alert('檔案格式無效，請選擇先前匯出的 JSON 檔。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetProgress() {
+      if (!confirm('確定要重設所有已勾選的防禦項目及備份日期嗎？')) return;
+      state.checked = {};
+      state.lastBackupDate = null;
+      saveState();
+      initUI();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function initUI() {
+      setMode(state.mode || 'core');
+      document.querySelectorAll('#checklist .tab-btn').forEach((b, i) => {
+        const phases = ['m1', 'm2', 'm3'];
+        b.classList.toggle('active', phases[i] === state.activePhase);
+      });
+      renderChecklist();
+      updateGauge();
+      renderBackupStatus();
+      renderGlossary();
+    }
+
+    // Boot
+    loadState();
+    initUI();
+  </script>
+</body>
+</html>
